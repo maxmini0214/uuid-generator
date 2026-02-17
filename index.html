@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UUID Generator - Free Online UUID/GUID Generator</title>
+<meta name="description" content="Generate UUID/GUID v4 instantly in your browser. Free, fast, and secure. Supports bulk generation up to 100 UUIDs at once.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🆔</text></svg>">
+<meta property="og:title" content="UUID Generator - Free Online UUID/GUID Generator">
+<meta property="og:description" content="Generate UUID/GUID v4 instantly. Free, fast, secure online tool.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://maxmini0214.github.io/uuid-generator/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"UUID Generator","description":"Generate UUID/GUID v4 instantly in your browser.","url":"https://maxmini0214.github.io/uuid-generator/","applicationCategory":"UtilityApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f0f13;--card:#1a1a24;--border:#2a2a3a;--text:#e4e4ef;--muted:#888;--accent:#6c63ff;--accent2:#8b83ff;--green:#4ade80;--radius:12px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:2rem 1rem}
+h1{font-size:1.8rem;margin-bottom:.3rem}
+.sub{color:var(--muted);margin-bottom:2rem;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;width:100%;max-width:600px;margin-bottom:1.2rem}
+.uuid-display{font-family:'SF Mono',Consolas,monospace;font-size:1.3rem;text-align:center;padding:1rem;background:#12121a;border-radius:8px;word-break:break-all;margin-bottom:1rem;min-height:3.2rem;display:flex;align-items:center;justify-content:center;user-select:all}
+.btn-row{display:flex;gap:.6rem;flex-wrap:wrap}
+button{border:none;padding:.65rem 1.2rem;border-radius:8px;cursor:pointer;font-size:.95rem;font-weight:600;transition:all .15s}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent2)}
+.btn-secondary{background:var(--border);color:var(--text)}.btn-secondary:hover{background:#3a3a4a}
+.btn-success{background:#16a34a;color:#fff}.btn-success:hover{background:#22c55e}
+.bulk-row{display:flex;gap:.6rem;align-items:center;margin-top:.8rem}
+.bulk-row input{width:70px;padding:.55rem;border-radius:8px;border:1px solid var(--border);background:#12121a;color:var(--text);font-size:.95rem;text-align:center}
+.bulk-output{margin-top:.8rem;max-height:240px;overflow-y:auto;background:#12121a;border-radius:8px;padding:.8rem;font-family:monospace;font-size:.85rem;line-height:1.7;display:none;word-break:break-all}
+.history-list{max-height:300px;overflow-y:auto}
+.history-item{display:flex;justify-content:space-between;align-items:center;padding:.5rem .6rem;border-bottom:1px solid var(--border);font-family:monospace;font-size:.85rem;gap:.5rem}
+.history-item:last-child{border-bottom:none}
+.history-item span{flex:1;word-break:break-all}
+.history-item button{padding:.3rem .6rem;font-size:.8rem;flex-shrink:0}
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:var(--green);color:#000;padding:.6rem 1.2rem;border-radius:8px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99}
+.toast.show{opacity:1}
+h2{font-size:1.1rem;margin-bottom:.8rem}
+.clear-btn{float:right;font-size:.8rem;padding:.2rem .6rem}
+footer{margin-top:2rem;color:var(--muted);font-size:.8rem}
+@media(max-width:480px){h1{font-size:1.4rem}.uuid-display{font-size:1rem}}
+</style>
+</head>
+<body>
+<h1>🆔 UUID Generator</h1>
+<p class="sub">Generate UUID/GUID v4 instantly</p>
+
+<div class="card">
+<div class="uuid-display" id="output">Click Generate</div>
+<div class="btn-row">
+<button class="btn-primary" onclick="generate()">⚡ Generate</button>
+<button class="btn-success" onclick="copyUUID()">📋 Copy</button>
+</div>
+<div class="bulk-row">
+<label>Bulk:</label>
+<input type="number" id="count" value="5" min="1" max="100">
+<button class="btn-secondary" onclick="bulkGen()">Generate Multiple</button>
+<button class="btn-secondary" onclick="copyBulk()">Copy All</button>
+</div>
+<div class="bulk-output" id="bulk"></div>
+</div>
+
+<div class="card">
+<h2>History <button class="btn-secondary clear-btn" onclick="clearHist()">Clear</button></h2>
+<div class="history-list" id="hist"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>&copy; 2026 UUID Generator</footer>
+
+<script>
+const out=document.getElementById('output'),bulk=document.getElementById('bulk'),hist=document.getElementById('hist');
+let history=JSON.parse(localStorage.getItem('uuid-hist')||'[]');
+renderHist();
+function gen(){return crypto.randomUUID()}
+function generate(){const u=gen();out.textContent=u;addHist(u)}
+function copyUUID(){copy(out.textContent)}
+function bulkGen(){const n=Math.min(100,Math.max(1,+document.getElementById('count').value||5));const uuids=Array.from({length:n},gen);bulk.style.display='block';bulk.textContent=uuids.join('\n');uuids.forEach(addHist)}
+function copyBulk(){if(bulk.textContent)copy(bulk.textContent)}
+function copy(t){navigator.clipboard.writeText(t);toast('Copied!')}
+function addHist(u){history.unshift(u);if(history.length>100)history.pop();localStorage.setItem('uuid-hist',JSON.stringify(history));renderHist()}
+function clearHist(){history=[];localStorage.removeItem('uuid-hist');renderHist()}
+function renderHist(){hist.innerHTML=history.slice(0,50).map(u=>`<div class="history-item"><span>${u}</span><button class="btn-secondary" onclick="copy('${u}')">Copy</button></div>`).join('')}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1500)}
+generate();
+</script>
+<script data-goatcounter="https://maxmini-tools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
